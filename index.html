@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هزینه واقعی هر کیلومتر</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#18242d;--mute:#5b6b76;--line:#d5dce1;--road:#22303a;--mark:#ffc83d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10171c;--card:#18232a;--ink:#e7eef2;--mute:#9aaab4;--line:#2d3b45;--road:#27363f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-weight:900;font-size:1.6rem;margin:8px 0}
+h2{font-size:1.05rem;margin:24px 0 8px}
+p,small{color:var(--mute)}
+.result{position:sticky;top:0;z-index:1;background:var(--road);color:#fff;border-radius:12px;padding:12px 18px;border-bottom:5px dashed var(--mark)}
+.result b{font-size:1.5rem;color:var(--mark);font-weight:900}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.row{display:grid;grid-template-columns:1fr 150px 110px 95px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row.item{grid-template-columns:1fr 120px 90px 60px 110px}
+#warn{color:var(--mark)}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+button{width:auto;cursor:pointer}
+:focus-visible{outline:2px solid var(--mark)}
+output{font-weight:700;text-align:left}
+label small{display:block;line-height:1.4}
+@media(max-width:600px){.row{grid-template-columns:1fr 1fr}.row>:first-child{grid-column:1/-1}.row.item{grid-template-columns:1fr 1fr 1fr}.row>output{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>هزینه واقعی هر کیلومتر با ماشین شما</h1>
+<p>سوخت، فرسودگی قطعات، افت قیمت به خاطر کیلومتر و عوارض. همه مبلغ‌ها را با یک واحد وارد کنید. خانه خالی یعنی صفر.</p>
+
+<div class="result" aria-live="polite">
+هزینه واقعی هر کیلومتر این سفر: <b id="perKm">۰</b><br><span id="trip"></span><br><span id="split"></span><br><span id="share"></span>
+<div id="warn" hidden>کارکرد سالانه را وارد کنید.</div>
+</div>
+
+<h2>سفر</h2>
+<div class="box">
+<div class="row"><label for="dist">مسافت کل سفر (کیلومتر)<small>رفت و برگشت را جمع بزنید</small></label><input id="dist" inputmode="decimal" value="300"></div>
+<div class="row"><label for="people">تعداد سرنشین برای تقسیم هزینه</label><input id="people" inputmode="numeric" value="1"></div>
+<div class="row"><label for="unit">واحد پول</label><select id="unit"><option>تومان</option><option>ریال</option></select></div>
+</div>
+
+<div class="box">
+<div class="row"><label for="toll">عوارض جاده و پارکینگ این سفر<small>مبلغ کل سفر</small></label><input id="toll" inputmode="decimal"></div>
+</div>
+
+<h2>سوخت</h2>
+<div class="box">
+<div class="row"><label for="fuel">قیمت هر لیتر بنزین<small>اگر با چند نرخ سوخت می‌زنید، میانگین را وارد کنید</small></label><input id="fuel" inputmode="decimal"></div>
+<div class="row"><label for="cons">مصرف در هر ۱۰۰ کیلومتر (لیتر)</label><input id="cons" inputmode="decimal" value="7"><span></span><output id="o_fuel"></output></div>
+</div>
+
+<h2>کارکرد و افت قیمت</h2>
+<div class="box">
+<div class="row"><label for="annual">کارکرد سالانه (کیلومتر)<small>برای قطعاتی که با گذشت زمان هم عوض می‌شوند</small></label><input id="annual" inputmode="decimal" value="20000"></div>
+<div class="row"><label for="price">قیمت روز خودرو</label><input id="price" inputmode="decimal" placeholder="مبلغ"></div>
+<div class="row"><label for="drop">افت قیمت به ازای هر ۱۰ هزار کیلومتر (٪)<small>پیش‌فرض تخمینی: ۲٪</small></label><input id="drop" inputmode="decimal" value="2"><span></span><output id="o_drop"></output></div>
+</div>
+
+<h2>قطعات و سرویس</h2>
+<p>هر ردیف: مبلغ، هر چند کیلومتر، هر چند سال. هر کدام زودتر برسد حساب می‌شود. سال خالی یعنی فقط کیلومتر.</p>
+<div class="box" id="items"></div>
+<div class="box">
+<div class="row"><label for="repair">خرابی پیش‌بینی‌نشده (برآورد سالانه)</label><input id="repair" inputmode="decimal" placeholder="مبلغ"><span></span><output id="o_repair"></output></div>
+</div>
+
+<p><button id="sample">پر کردن با اعداد فرضی</button> <button id="reset">پاک کردن</button></p>
+<small>این یک برآورد است. جریمه حساب نشده است. اطلاعات فقط در مرورگر خودتان می‌ماند.</small>
+</main>
+<script>
+const ITEMS=[['battery','باتری',60000,3],['belt','تسمه تایم و اجرت',60000,4],['gear','روغن گیربکس',60000,3],['tire','۴ حلقه لاستیک',100000,5],['clutch','کیت کلاچ و اجرت',60000,''],['oil','هر سرویس روغن',5000,1],['bolt','هر آچارکشی',20000,1],['front','تعمیر جلوبندی',60000,''],['pad','لنت ترمز',30000,''],['disc','دیسک ترمز',80000,''],['filter','فیلترها',10000,1],['plug','شمع',30000,''],['cool','ضدیخ',40000,2]];
+const $=id=>document.getElementById(id);
+const inp=(id,label,v='')=>`<input id="${id}" inputmode="decimal" value="${v}" placeholder="${label}" aria-label="${label}">`;
+$('items').innerHTML=ITEMS.map(([k,n,km,y])=>`<div class="row item"><label for="${k}">${n}</label>${inp(k,'مبلغ')}${inp(k+'_km','کیلومتر',km)}${inp(k+'_y','سال',y)}<output id="o_${k}"></output></div>`).join('');
+const fields=[...document.querySelectorAll('input,select')];
+const defaults=Object.fromEntries(fields.map(f=>[f.id,f.value]));
+const num=id=>{const s=$(id).value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫\/]/g,'.').replace(/[^\d.]/g,'');return parseFloat(s)||0};
+const fmt=n=>Math.round(n).toLocaleString('fa-IR');
+const div=(a,b)=>b>0?a/b:0;
+function calc(){
+  const annual=num('annual'), d=num('dist'), u=$('unit').value;
+  const parts={fuel:num('fuel')*num('cons')/100, drop:num('price')*num('drop')/100/10000, repair:div(num('repair'),annual)};
+  ITEMS.forEach(([k])=>{
+    const km=num(k+'_km'), byTime=num(k+'_y')*annual;
+    parts[k]=div(num(k),km&&byTime?Math.min(km,byTime):km||byTime)});
+  let sum=0;
+  for(const k in parts){sum+=parts[k];$('o_'+k).textContent=fmt(parts[k])+' در کیلومتر'}
+  const toll=num('toll'), total=sum+div(toll,d), money=v=>fmt(v)+' '+u;
+  $('perKm').textContent=money(total);
+  $('trip').textContent=`کل سفر ${fmt(d)} کیلومتری: ${money(sum*d+toll)}`;
+  $('split').textContent=`بنزین: ${money(parts.fuel*d)} | فرسودگی و سرویس: ${money((sum-parts.fuel-parts.drop)*d)} | افت قیمت: ${money(parts.drop*d)} | عوارض: ${money(toll)}`;
+  const n=Math.max(1,Math.floor(num('people')));
+  $('share').textContent=n>1?`سهم هر نفر (${fmt(n)} نفر): ${money((sum*d+toll)/n)}`:'';
+  $('warn').hidden=!!annual;
+  try{localStorage.setItem('carcost4',JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.value]))))}catch(e){}
+}
+function fill(v){for(const k in v)if($(k))$(k).value=v[k];calc();setTimeout(()=>group())}
+document.addEventListener('input',calc);
+document.addEventListener('change',calc);
+const group=()=>fields.forEach(f=>{if(f.tagName==='INPUT'&&f!==document.activeElement&&num(f.id)>=10000)f.value=num(f.id).toLocaleString('fa-IR')});
+document.addEventListener('focusout',()=>setTimeout(group));
+$('reset').onclick=()=>fill(defaults);
+$('sample').onclick=()=>fill({toll:500000,fuel:3000,price:1000000000,drop:2,repair:5000000,battery:5000000,belt:6000000,gear:2000000,tire:20000000,clutch:15000000,oil:2500000,bolt:1000000,front:12000000,pad:3000000,disc:5000000,filter:1500000,plug:1200000,cool:800000});
+let saved={};try{saved=JSON.parse(localStorage.getItem('carcost4'))||{}}catch(e){}
+fill(saved);
+</script>
+</body>
+</html>
